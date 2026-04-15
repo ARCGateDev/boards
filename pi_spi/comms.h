@@ -1,37 +1,40 @@
+#pragma once
 #include <cstdint>
 
 struct Packet {
     uint8_t setup;
     uint16_t data;
     uint8_t crc;
-}
+};
 
 enum MsgType {
-    REQ,
-    ERR,
-    DATA,
-    ACK
+    REQ  = 0,
+    ERR  = 1,
+    DATA = 2,
+    ACK  = 3
+};
+
+inline uint8_t get_msg_type(const Packet& msg) {
+    return (msg.setup >> 6) & 0x03;
 }
 
-uint8_t get_msg_type(Packet msg) {
-    return msg >> 30;
-}
-uint8_t get_message_flag(Packet msg) {
-    msg >>= 28;
-    msg &= 0b0011;
-    return msg;
+inline uint8_t get_message_flag(const Packet& msg) {
+    return (msg.setup >> 4) & 0x03;
 }
 
-uint16_t get_message_data(Packet msg) {
-    msg = msg >> 8;
-    uint16_t out = msg | 0x0FFFF;
+inline uint8_t get_message_cmd(const Packet& msg) {
+    return msg.setup & 0x0F;
 }
 
-uint8_t get_message_crc(Packet msg) {
-    uint8_t out = static_cast<uint8_t>(msg);
+inline uint16_t get_message_data(const Packet& msg) {
+    return msg.data;
 }
 
-Packet build_packet(uint8_t setup, uint16_t data, uint8_t crc) {
+inline uint8_t get_message_crc(const Packet& msg) {
+    return msg.crc;
+}
+
+inline Packet build_packet(uint8_t setup, uint16_t data, uint8_t crc) {
     Packet out;
     out.setup = setup;
     out.data = data;
@@ -61,7 +64,7 @@ void respond_packet(Packet msg) {
     }
     else if (msg_type == MsgType.DATA)
     {
-        
+
     }
     else if (msg_type == MsgType.ACK)
     {
